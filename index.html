@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Kebby</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#fff0f3; --panel:#ffffff; --ink:#3b0d1c; --muted:#8a4a5e;
+  --rose:#f0407a; --violet:#d0112b; --sky:#ff7aa2; --line:#f6cfd9; --chip:#ffe3ea;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#200a12; --panel:#2e1019; --ink:#ffeef2; --muted:#e0aab9;
+    --rose:#ff6b9a; --violet:#e0243f; --sky:#ff9db8; --line:#4a1c2b; --chip:#3a1522;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#200a12; --panel:#2e1019; --ink:#ffeef2; --muted:#e0aab9;
+  --rose:#ff6b9a; --violet:#e0243f; --sky:#ff9db8; --line:#4a1c2b; --chip:#3a1522;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:36px 22px 60px}
+h1,h2{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.15;margin:0}
+h1{font-size:clamp(40px,11vw,60px);letter-spacing:-.02em}
+h2{font-size:clamp(26px,7vw,34px);margin-bottom:10px}
+p{margin:0 0 16px}
+.muted{color:var(--muted)}
+.flag{display:flex;height:8px;border-radius:8px;overflow:hidden;margin-bottom:34px}
+.flag span{flex:1}
+.flag .a{background:var(--rose)}.flag .b{background:var(--violet)}.flag .c{background:var(--sky)}
+.lead{font-size:19px;margin:18px 0 10px}
+.promises{list-style:none;padding:0;margin:22px 0 28px;display:grid;gap:10px}
+.promises li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+button{font:500 17px "DM Sans",system-ui,sans-serif;cursor:pointer;border:0;border-radius:999px;padding:14px 26px;min-height:48px}
+.primary{background:var(--violet);color:#fff}
+.ghost{background:transparent;color:var(--muted);padding:14px 12px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 22px}
+.dots{display:flex;gap:6px;margin-bottom:22px}
+.dots i{height:5px;flex:1;border-radius:5px;background:var(--line)}
+.dots i.on{background:var(--rose)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.chip{background:var(--chip);color:var(--ink);border:2px solid transparent;padding:10px 18px;min-height:44px;font-size:16px}
+.chip[aria-pressed="true"]{border-color:var(--rose);background:var(--panel)}
+textarea{width:100%;min-height:150px;resize:vertical;font:400 17px/1.5 "DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.skip{margin-left:auto}
+.hint{font-size:15px;color:var(--muted)}
+.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:16px}
+.hidden{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .step{animation:in .35s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="flag" aria-hidden="true"><span class="a"></span><span class="b"></span><span class="c"></span></div>
+
+  <section id="intro">
+    <h1>Hi Kebby.</h1>
+    <p class="lead">Hey kababy, this is a small, private space to share where you are, in your own words and your own time.</p>
+    <ul class="promises">
+      <li>There are no right or wrong answers.</li>
+      <li>Skip anything you don’t want to answer.</li>
+      <li>Your answers go to the person who made this page, and only when you press Send at the end.</li>
+      <li>The second half is about us. Honesty is welcome, and it will be received with care.</li>
+    </ul>
+    <button class="primary" id="start">Begin</button>
+  </section>
+
+  <section id="quiz" class="hidden" aria-live="polite"></section>
+
+  <section id="done" class="hidden">
+    <h2>Thank you, pookie.</h2>
+    <p class="muted">Whatever you shared, it took honesty. When you press Send, your answers go to the person who made this page.</p>
+    <div class="out hidden" id="summary"></div>
+    <div class="row">
+      <button class="primary" id="send">Send my answers</button>
+      <button class="chip hidden" id="copy">Copy instead</button>
+      <button class="ghost" id="again">Start over</button>
+    </div>
+    <p class="hint" id="copied" role="status"></p>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  var steps=[
+    {k:"feeling",type:"chips",multi:true,q:"How are you feeling about all this right now?",hint:"Pick any that fit.",opts:["Excited","Curious","Unsure","Nervous","Peaceful","Relieved","Overwhelmed"]},
+    {k:"word",type:"chips",multi:false,q:"Is there a word that feels right at the moment?",hint:"Labels can change, and it’s fine to have none.",opts:["Lesbian","Bisexual","Still figuring it out","I’d rather not label it"]},
+    {k:"noticed",type:"text",q:"When did you first notice these feelings?",hint:"A moment, a season, a gradual shift. Whatever comes to mind."},
+    {k:"story",type:"text",q:"What has this journey been like for you?",hint:"Share as much or as little as you like. Your experience doesn’t have to be justified or explained."},
+    {k:"time",type:"chips",multi:false,q:"Looking back at us: did I really make time for you?",hint:"Now a few questions about us. Honest is kind here, and nothing has to be softened.",opts:["Always","Most of the time","Sometimes","Rarely"]},
+    {k:"wrong",type:"chips",multi:true,q:"Which of these did I sometimes get wrong?",hint:"Pick any that feel true.",opts:["Listening without trying to fix","Remembering small things","Being present, not on my phone","Showing affection","Saying how much you mean to me","Planning dates","Making it safe for you to open up","Respecting your space","Supporting your dreams","Helping with everyday things"]},
+    {k:"unheard",type:"text",q:"Is there a moment you felt unheard by me?",hint:"What happened, and what did you wish I had done instead?"},
+    {k:"after",type:"chips",multi:true,q:"After we talked about something serious, how did you usually feel?",hint:"Pick any that fit.",opts:["Heard","Understood","Dismissed","Pressured","Safe","Alone"]},
+    {k:"loved",type:"text",q:"What is something I did that you truly loved?",hint:"It helps me know what was real and good between us."},
+    {k:"more",type:"chips",multi:true,q:"What did you wish I had done more of?",hint:"Pick any that fit.",opts:["Surprise you","Say thoughtful things","Ask about your day","Get curious about your world","Hold you","Plan our future","Apologize sooner","Take initiative"]},
+    {k:"letdown",type:"text",q:"Was there a time I let you down?",hint:"You can be specific. I would rather know than guess."},
+    {k:"self",type:"chips",multi:false,q:"Did you feel free to be fully yourself with me?",hint:"Think about your thoughts, your feelings, and your questions about yourself.",opts:["Always","Mostly","Sometimes","Rarely"]},
+    {k:"unsaid",type:"text",q:"Was there something you wanted to tell me but couldn’t?",hint:"And what made it hard to say?"},
+    {k:"close",type:"chips",multi:false,q:"Emotionally, how close did you feel to me?",hint:"Go with your gut.",opts:["Very close","Close","Somewhat distant","Distant"]},
+    {k:"change",type:"text",q:"If you could change one thing about how I showed up, what would it be?",hint:"Just one. The one that matters most."},
+    {k:"understood",type:"text",q:"What do you wish I understood about you that I may have missed?",hint:"Anything about who you are, what you need, or how you feel loved."},
+    {k:"future",type:"chips",multi:false,q:"Where do you want us to go from here?",hint:"Whatever you choose is okay, including not knowing.",opts:["Stay close as friends","Keep working on us","I need time to think","I’m not sure yet"]},
+    {k:"feelings",type:"chips",multi:false,q:"Do you still have feelings for me?",hint:"Whatever the truth is, I would rather hear it than a comfortable answer.",opts:["Yes","Some","I’m not sure","No"]},
+    {k:"both",type:"chips",multi:false,q:"If you do, would you be okay with dating both sides: being with me and with someone else?",hint:"Only if it feels right for you. There is no pressure either way.",opts:["Yes, I’d be open to it","Maybe, I’d want to talk about it first","No, I’d prefer not to","Not applicable"]},
+    {k:"intimacy",type:"chips",multi:false,q:"Since you are seeing someone else, how do you feel about the two of us being intimate?",hint:"Your comfort comes first. “No” and “not now” are complete answers, and neither will change how I treat you.",opts:["I’m comfortable with it","Maybe later, I need time","I’d want to talk first","No, I’m not comfortable"]},
+    {k:"boundaries",type:"text",q:"Is there anything about your boundaries you want me to know?",hint:"Anything I should respect, whether it is about us or about the person you are dating."},
+    {k:"need",type:"chips",multi:true,q:"What would help you most from me right now?",hint:"Pick any that fit.",opts:["Time","Someone to listen","Gentle questions","Space","Reassurance","Just be me"]}
+  ];
+  var i=0,ans={};
+  var $=function(id){return document.getElementById(id)};
+  var intro=$("intro"),quiz=$("quiz"),done=$("done");
+
+  function render(){
+    var s=steps[i],h='<div class="card step"><div class="dots" aria-label="Question '+(i+1)+' of '+steps.length+'">';
+    for(var d=0;d<steps.length;d++)h+='<i class="'+(d<=i?'on':'')+'"></i>';
+    h+='</div><h2></h2><p class="hint"></p>';
+    if(s.type==="chips"){h+='<div class="chips" role="group"></div>'}
+    else{h+='<textarea aria-label="Your answer"></textarea>'}
+    h+='<div class="row"><button class="primary" id="next"></button>'+(i>0?'<button class="ghost" id="back">Back</button>':'')+'<button class="ghost skip" id="skip">Skip</button></div></div>';
+    quiz.innerHTML=h;
+    quiz.querySelector("h2").textContent=s.q;
+    quiz.querySelector(".hint").textContent=s.hint;
+    $("next").textContent=i===steps.length-1?"Finish":"Next";
+    var cur=ans[s.k]||(s.type==="chips"?[]:"");
+    if(s.type==="chips"){
+      var box=quiz.querySelector(".chips");
+      s.opts.forEach(function(o){
+        var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=o;
+        b.setAttribute("aria-pressed",cur.indexOf(o)>-1?"true":"false");
+        b.onclick=function(){
+          var on=b.getAttribute("aria-pressed")==="true";
+          if(!s.multi){box.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed","false")})}
+          b.setAttribute("aria-pressed",on?"false":"true");
+        };
+        box.appendChild(b);
+      });
+    }else{
+      var ta=quiz.querySelector("textarea");ta.value=cur;
+    }
+    $("next").onclick=function(){save();go(1)};
+    $("skip").onclick=function(){go(1)};
+    if($("back"))$("back").onclick=function(){save();go(-1)};
+  }
+  function save(){
+    var s=steps[i];
+    if(s.type==="chips"){
+      ans[s.k]=[].slice.call(quiz.querySelectorAll('.chip[aria-pressed="true"]')).map(function(c){return c.textContent});
+    }else{ans[s.k]=quiz.querySelector("textarea").value.trim()}
+  }
+  function go(n){
+    i+=n;
+    if(i>=steps.length){finish();return}
+    if(i<0)i=0;
+    render();window.scrollTo(0,0);
+  }
+  function list(a){return a&&a.length?a.join(", "):"(skipped)"}
+  function finish(){
+    quiz.classList.add("hidden");done.classList.remove("hidden");
+    var t="Kebby’s reflection";
+    steps.forEach(function(s){var a=ans[s.k];t+="\n\n"+s.q+"\n"+(Array.isArray(a)?list(a):(a||"(skipped)"))});
+    $("summary").textContent=t;
+    window.scrollTo(0,0);
+  }
+  $("start").onclick=function(){intro.classList.add("hidden");quiz.classList.remove("hidden");i=0;render()};
+  $("again").onclick=function(){ans={};i=0;done.classList.add("hidden");quiz.classList.remove("hidden");$("copied").textContent="";render()};
+  var FORMSPREE_URL="https://formspree.io/f/xnpvqzdy"; // paste your Formspree endpoint here
+  $("send").onclick=function(){
+    var m=$("copied"),btn=$("send");
+    if(FORMSPREE_URL.indexOf("YOUR_FORM_ID")>-1){m.textContent="This form isn’t connected yet.";return}
+    btn.disabled=true;m.textContent="Sending…";
+    fetch(FORMSPREE_URL,{
+      method:"POST",
+      headers:{"Accept":"application/json","Content-Type":"application/json"},
+      body:JSON.stringify({_subject:"Kebby’s reflection",message:$("summary").textContent})
+    }).then(function(r){
+      if(!r.ok)throw new Error("fail");
+      m.textContent="Sent. Thank you for being honest, pookie.";
+    }).catch(function(){btn.disabled=false;m.textContent="That didn’t send. Please try again."});
+  };
+  $("copy").onclick=function(){
+    var t=$("summary").textContent,m=$("copied");
+    function manual(){
+      var r=document.createRange();r.selectNodeContents($("summary"));
+      var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+      m.textContent="Selected. Press and hold, then choose Copy.";
+    }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(function(){m.textContent="Copied. Share it whenever you’re ready."},manual);
+      }else{manual()}
+    }catch(e){manual()}
+  };
+})();
+</script>
+</body>
+</html>
